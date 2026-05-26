@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ROSIE Voice Comparison Demo</title>
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body class="landing-page">
+    <main class="landing-shell">
+      <section class="landing-hero" aria-labelledby="landingTitle">
+        <p class="landing-eyebrow">ROSIE Demo Launcher</p>
+        <h1 id="landingTitle">ROSIE Voice Comparison Demo</h1>
+        <p class="landing-subtitle">Compare four different voice interaction architectures for ROSIE</p>
+        <p class="app-version landing-version" aria-label="App version" data-app-version></p>
+      </section>
+
+      <section class="mode-grid" aria-label="Voice comparison modes">
+        <a class="mode-card" href="/voice-live-server/">
+          <span class="mode-card-number">Mode 1</span>
+          <h2>Voice Live Server</h2>
+          <p>Server-mediated Voice Live SDK with WebSocket audio relay</p>
+        </a>
+
+        <a class="mode-card" href="/voice-live-agent/">
+          <span class="mode-card-number">Mode 2</span>
+          <h2>Voice Live Agent</h2>
+          <p>Agent Framework split-channel with WebRTC audio + telemetry</p>
+        </a>
+
+        <a class="mode-card" href="/openai-realtime-server/">
+          <span class="mode-card-number">Mode 3</span>
+          <h2>OpenAI Realtime Server</h2>
+          <p>Server-mediated raw OpenAI Realtime API with WebSocket relay</p>
+        </a>
+
+        <a class="mode-card" href="/openai-realtime-client/">
+          <span class="mode-card-number">Mode 4</span>
+          <h2>OpenAI Realtime Client</h2>
+          <p>Client-direct WebRTC connection to OpenAI Realtime API</p>
+        </a>
+      </section>
+
+      <section class="analytics-link" aria-label="Analytics">
+        <a class="mode-card analytics-card" href="/analytics/">
+          <span class="mode-card-number">📊</span>
+          <h2>Telemetry Analytics</h2>
+          <p>View, filter, and analyze historical turn telemetry across sessions</p>
+        </a>
+      </section>
+    </main>
+    <script src="/assets/version.js"></script>
+  </body>
+</html>
+

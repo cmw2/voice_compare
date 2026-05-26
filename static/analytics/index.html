@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ROSIE Telemetry Analytics</title>
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/assets/styles.css" />
+    <style>
+      :root {
+        --bg: #111318;
+        --panel: #1a1e27;
+        --text: #e8ebf2;
+        --subtle: #9da7bd;
+        --accent: #5d9bff;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        background:
+          radial-gradient(circle at top, rgba(93, 155, 255, 0.14), transparent 34%),
+          var(--bg);
+      }
+
+      .analytics-page {
+        width: min(1440px, 100%);
+        margin: 0 auto;
+        padding: 2rem;
+        display: grid;
+        gap: 1rem;
+      }
+
+      .analytics-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 1rem;
+      }
+
+      .analytics-title h1 {
+        margin: 0;
+        font-size: clamp(2rem, 4vw, 2.8rem);
+      }
+
+      .analytics-title p {
+        margin: 0.6rem 0 0;
+        color: var(--subtle);
+        line-height: 1.6;
+      }
+
+      .filter-panel,
+      .stats-panel,
+      .table-panel {
+        background: var(--panel);
+        border: 1px solid #30384a;
+        border-radius: 12px;
+        padding: 1rem;
+      }
+
+      .filter-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.85rem;
+        align-items: end;
+      }
+
+      .filter-field {
+        display: grid;
+        gap: 0.4rem;
+      }
+
+      .filter-field label,
+      .checkbox-field span {
+        color: var(--subtle);
+        font-size: 0.82rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .filter-field input,
+      .filter-field select {
+        width: 100%;
+      }
+
+      .filter-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.85rem;
+        align-items: center;
+      }
+
+      .checkbox-field {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        min-height: 42px;
+      }
+
+      .checkbox-field input {
+        width: 1rem;
+        height: 1rem;
+        accent-color: var(--accent);
+      }
+
+      .filter-actions,
+      .table-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+      }
+
+      .stats-header,
+      .table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+      }
+
+      .stats-header h2,
+      .table-header h2,
+      .table-header p {
+        margin: 0;
+      }
+
+      .table-header p,
+      .stats-summary {
+        color: var(--subtle);
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.85rem;
+      }
+
+      .metric-card h3 {
+        margin: 0;
+        font-size: 1rem;
+      }
+
+      .metric-card p {
+        margin: 0;
+        color: var(--subtle);
+        font-size: 0.82rem;
+      }
+
+      .metric-details {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem 0.75rem;
+      }
+
+      .metric-details div {
+        display: grid;
+        gap: 0.18rem;
+      }
+
+      .metric-details dt {
+        margin: 0;
+        color: var(--subtle);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      .metric-details dd {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 600;
+      }
+
+      .table-scroll {
+        overflow-x: auto;
+      }
+
+      .analytics-table {
+        margin-top: 0;
+        table-layout: fixed;
+        min-width: 1380px;
+      }
+
+      .analytics-table th {
+        white-space: nowrap;
+      }
+
+      .sort-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        text-transform: inherit;
+        letter-spacing: inherit;
+        cursor: pointer;
+      }
+
+      .sort-button:hover,
+      .sort-button:focus-visible {
+        color: var(--text);
+      }
+
+      .sort-indicator {
+        color: var(--accent);
+        font-size: 0.72rem;
+      }
+
+      .session-cell,
+      .turn-cell,
+      .tool-cell,
+      .numeric-cell {
+        white-space: nowrap;
+      }
+
+      .transcript-cell {
+        max-width: 240px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .empty-state {
+        padding: 1rem;
+        border: 1px dashed #3b4559;
+        border-radius: 10px;
+        color: var(--subtle);
+        text-align: center;
+        background: rgba(19, 23, 34, 0.72);
+      }
+
+      .empty-state[hidden] {
+        display: none;
+      }
+
+      .best-of-card {
+        position: relative;
+        overflow: hidden;
+      }
+
+      .best-of-card .trophy {
+        font-size: 1.6rem;
+        margin-bottom: 0.25rem;
+      }
+
+      .best-of-card .winner-label {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--accent);
+        margin: 0.15rem 0;
+      }
+
+      .best-of-card .winner-value {
+        font-size: 1.4rem;
+        font-weight: 800;
+        margin: 0.15rem 0;
+      }
+
+      .best-of-card .winner-detail {
+        color: var(--subtle);
+        font-size: 0.78rem;
+        margin: 0.15rem 0 0;
+      }
+
+      .group-winner {
+        background: rgba(93, 155, 255, 0.08);
+      }
+
+      .group-winner td {
+        font-weight: 700;
+      }
+
+      @media (max-width: 1120px) {
+        .analytics-page {
+          padding: 1.25rem;
+        }
+
+        .filter-grid,
+        .stats-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 720px) {
+        .analytics-header,
+        .stats-header,
+        .table-header {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .filter-grid,
+        .stats-grid,
+        .metric-details {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="analytics-page">
+      <header class="analytics-header">
+        <div class="analytics-title">
+          <a class="back-link" href="/">← ROSIE Demo</a>
+          <h1>Telemetry Analytics</h1>
+          <p>Explore historical turn telemetry across modes, models, and voices without leaving the browser.</p>
+        </div>
+        <div class="table-actions" aria-label="Telemetry actions">
+          <button id="exportBtn" type="button">Export CSV</button>
+          <button id="clearBtn" type="button" class="secondary">Clear Data</button>
+        </div>
+      </header>
+
+      <section class="filter-panel panel" aria-labelledby="filtersTitle">
+        <div class="stats-header">
+          <div>
+            <h2 id="filtersTitle">Filters</h2>
+            <p class="stats-summary">Client-side filtering keeps interactions snappy while preserving the raw dataset.</p>
+          </div>
+          <div class="filter-actions">
+            <button id="applyBtn" type="button">Apply</button>
+            <button id="resetBtn" type="button" class="secondary">Reset</button>
+          </div>
+        </div>
+        <div class="filter-grid">
+          <div class="filter-field">
+            <label for="modeFilter">Mode</label>
+            <select id="modeFilter">
+              <option value="">All modes</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label for="modelFilter">Model</label>
+            <select id="modelFilter">
+              <option value="">All models</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label for="voiceFilter">Voice</label>
+            <select id="voiceFilter">
+              <option value="">All voices</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label for="startDate">Start date</label>
+            <input id="startDate" type="date" />
+          </div>
+          <div class="filter-field">
+            <label for="endDate">End date</label>
+            <input id="endDate" type="date" />
+          </div>
+          <div class="filter-row">
+            <label class="checkbox-field" for="toolOnlyFilter">
+              <input id="toolOnlyFilter" type="checkbox" />
+              <span>Tool calls only</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="stats-panel panel" aria-labelledby="groupByTitle">
+        <div class="stats-header">
+          <div>
+            <h2 id="groupByTitle">Group Comparison</h2>
+            <p id="groupBySummary" class="stats-summary">Compare latencies across configurations</p>
+          </div>
+          <div class="filter-actions">
+            <label for="groupBySelect" class="visually-hidden">Group by</label>
+            <select id="groupBySelect" style="min-width:160px">
+              <option value="model">Model</option>
+              <option value="voice">Voice</option>
+              <option value="mode">Mode</option>
+              <option value="model+voice">Model + Voice</option>
+              <option value="model+mode">Model + Mode</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="analytics-table" id="groupByTable" style="min-width:900px">
+            <thead>
+              <tr id="groupByHead"></tr>
+            </thead>
+            <tbody id="groupByBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="stats-panel panel" aria-labelledby="bestOfTitle">
+        <div class="stats-header">
+          <div>
+            <h2 id="bestOfTitle">🏆 Best Of</h2>
+            <p id="bestOfSummary" class="stats-summary">Top performers across all filtered data</p>
+          </div>
+        </div>
+        <div id="bestOfGrid" class="stats-grid"></div>
+      </section>
+
+      <section class="stats-panel panel" aria-labelledby="statsTitle">
+        <div class="stats-header">
+          <div>
+            <h2 id="statsTitle">Latency Summary</h2>
+            <p id="statsSummary" class="stats-summary">Loading telemetry…</p>
+          </div>
+        </div>
+        <div id="statsGrid" class="stats-grid"></div>
+      </section>
+
+      <section class="table-panel panel" aria-labelledby="tableTitle">
+        <div class="table-header">
+          <div>
+            <h2 id="tableTitle">Turn Records</h2>
+            <p id="resultsSummary">Loading telemetry…</p>
+          </div>
+        </div>
+        <div id="emptyState" class="empty-state" hidden>No telemetry records match the current filters.</div>
+        <div class="table-scroll">
+          <table class="analytics-table">
+            <thead>
+              <tr>
+                <th scope="col"><button class="sort-button" type="button" data-sort="timestamp">Timestamp <span class="sort-indicator"></span></button></th>
+                <th scope="col"><button class="sort-button" type="button" data-sort="session_id">Session <span class="sort-indicator"></span></button></th>
+                <th scope="col"><button class="sort-button" type="button" data-sort="mode">Mode <span class="sort-indicator"></span></button></th>
+                <th scope="col"><button class="sort-button" type="button" data-sort="model">Model <span class="sort-indicator"></span></button></th>
+                <th scope="col"><button class="sort-button" type="button" data-sort="voice">Voice <span class="sort-indicator"></span></button></th>
+                <th scope="col"><button class="sort-button" type="button" data-sort="turn_id">Turn <span class="sort-indicator"></span></button></th>
+                <th scope="col"><button class="sort-button" type="button" data-sort="eos_to_first_audio_ms">EOS→Audio <span class="sort-indicator"></span></button></th>
+                <th scope="col"><button class="sort-button" type="button" data-sort="tool_duration_ms">Tool <span class="sort-indicator"></span></button></th>
+                <th scope="col"><button class="sort-button" type="button" data-sort="pre_tool_transport_ms">Pre-tool <span class="sort-indicator"></span></button></th>
+                <th scope="col"><button class="sort-button" type="button" data-sort="total_turn_time_ms">Total <span class="sort-indicator"></span></button></th>
+                <th scope="col"><button class="sort-button" type="button" data-sort="had_tool_call">Tool? <span class="sort-indicator"></span></button></th>
+                <th scope="col"><button class="sort-button" type="button" data-sort="user_transcript">User Transcript <span class="sort-indicator"></span></button></th>
+                <th scope="col"><button class="sort-button" type="button" data-sort="assistant_transcript">Asst Transcript <span class="sort-indicator"></span></button></th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script src="/analytics/app.js"></script>
+  </body>
+</html>

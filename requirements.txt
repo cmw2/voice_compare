@@ -1,0 +1,18 @@
+# FastAPI + ASGI server
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+
+# Azure Identity (RBAC — no keys)
+azure-identity>=1.17.0
+
+# Azure AI Search
+azure-search-documents>=11.6.0
+
+# Environment
+python-dotenv>=1.0.0
+
+# Voice comparison demo additions
+azure-ai-voicelive[aiohttp]>=1.0.0
+websockets>=13.0
+httpx>=0.27.0
+

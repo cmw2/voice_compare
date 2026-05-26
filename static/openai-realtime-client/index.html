@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mode 4 — OpenAI Realtime (Client-Direct)</title>
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="title-block">
+        <a href="/" class="back-link">← Back</a>
+        <h1>Mode 4 — OpenAI Realtime (Client-Direct)</h1>
+        <div id="appVersion" class="app-version" aria-label="App version" data-app-version></div>
+      </div>
+      <div class="controls">
+      </div>
+    </header>
+
+    <div id="errorBanner" class="error-banner" role="alert" aria-live="assertive" hidden>
+      <div class="error-banner-copy">
+        <strong id="errorTitle">Voice session error</strong>
+        <div id="errorMessage" class="error-banner-message"></div>
+      </div>
+      <button id="errorDismissBtn" class="error-banner-dismiss" type="button" aria-label="Dismiss error">Dismiss</button>
+    </div>
+
+    <main class="layout">
+      <section class="panel">
+        <button id="connectBtn" class="connect-btn" type="button">Connect</button>
+        <div class="transcript">
+          <div class="transcript-header">
+            <h3>Conversation</h3>
+            <div style="display:flex;gap:0.4rem;margin-left:auto;align-items:center">
+              <button id="micBtn" class="icon-btn mic-btn" type="button" aria-label="Toggle microphone" disabled>🎙️</button>
+              <button id="speakerBtn" class="icon-btn speaker-btn" type="button" aria-label="Stop assistant" disabled>🔊</button>
+              <button id="copyTranscriptBtn" class="icon-btn" type="button" aria-label="Copy transcript" title="Copy transcript">📋</button>
+            </div>
+          </div>
+          <div id="conversationTranscript" class="transcript-log transcript-log-full"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Turn Metrics</h2>
+        <h3>Latest Turn</h3>
+        <div class="metrics metrics-three-up">
+          <div class="metric-card"><span>EOS → First Audio</span><strong id="metricEos">—</strong></div>
+          <div class="metric-card"><span>Tool Duration</span><strong id="metricTool">—</strong></div>
+          <div class="metric-card"><span>Pre-tool Transport</span><strong id="metricPreTool">—</strong></div>
+        </div>
+
+        <h3>Per-turn History</h3>
+        <div id="metricHistory" class="metric-history"></div>
+
+        <h2>Comparison Table (Statistical Summary)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Mode</th>
+              <th>Avg EOS→First Audio</th>
+              <th>Std Dev</th>
+              <th>P95</th>
+              <th>Avg Tool</th>
+              <th>Std Dev</th>
+              <th>P95</th>
+              <th>Avg Pre-tool</th>
+              <th>Std Dev</th>
+              <th>P95</th>
+              <th>N</th>
+            </tr>
+          </thead>
+          <tbody id="comparisonBody"></tbody>
+        </table>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+    <script src="/assets/version.js"></script>
+  </body>
+</html>
