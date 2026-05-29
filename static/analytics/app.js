@@ -8,9 +8,9 @@ const METRIC_DEFINITIONS = [
 const MODE_LABELS = {
   "voice-live-server": "Mode 1",
   "voice-live-webrtc": "Mode 2",
+  "voice-live-agent": "Mode 2",
   "openai-realtime-server": "Mode 3",
   "openai-realtime-client": "Mode 4",
-  "voice-live-agent": "Mode 5",
 };
 
 let allRecords = [];

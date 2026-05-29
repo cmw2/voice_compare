@@ -36,6 +36,9 @@ logger = logging.getLogger(__name__)
 try:
     from azure.ai.voicelive.aio import connect as voicelive_connect
     from azure.ai.voicelive.models import (
+        AudioEchoCancellation,
+        AudioInputTranscriptionOptions,
+        AudioNoiseReduction,
         AzureSemanticVad,
         FunctionCallOutputItem,
         InputAudioFormat,
@@ -44,6 +47,9 @@ try:
     )
 except ImportError:  # pragma: no cover - dependency is runtime optional for local dev
     voicelive_connect = None
+    AudioEchoCancellation = None
+    AudioInputTranscriptionOptions = None
+    AudioNoiseReduction = None
     AzureSemanticVad = None
     FunctionCallOutputItem = None
     InputAudioFormat = None
@@ -70,6 +76,29 @@ class VoiceLiveServerBackend(ServerMediatedBackend):
             response,
             modalities=self._audio_modalities(),
         )
+
+    def _input_audio_transcription(self) -> Any:
+        if AudioInputTranscriptionOptions is not None:
+            return AudioInputTranscriptionOptions(
+                model=self._config.realtime_transcription_model,
+                language="en-US",
+            )
+        return {
+            "model": self._config.realtime_transcription_model,
+            "language": "en-US",
+        }
+
+    @staticmethod
+    def _input_audio_echo_cancellation() -> Any:
+        if AudioEchoCancellation is not None:
+            return AudioEchoCancellation(type="server_echo_cancellation")
+        return {"type": "server_echo_cancellation"}
+
+    @staticmethod
+    def _input_audio_noise_reduction() -> Any:
+        if AudioNoiseReduction is not None:
+            return AudioNoiseReduction(type="azure_deep_noise_suppression")
+        return {"type": "azure_deep_noise_suppression"}
 
     async def run_session(
         self,
@@ -207,10 +236,10 @@ class VoiceLiveServerBackend(ServerMediatedBackend):
                     # The current SDK exposes PCM16/G711 enums only; this demo's
                     # Voice Live/browser pipeline uses 24 kHz PCM16 end-to-end.
                     "input_audio_format": InputAudioFormat.PCM16,
-                    "input_audio_transcription": {"model": "azure-speech", "language": "en-US"},
+                    "input_audio_transcription": self._input_audio_transcription(),
                     "output_audio_format": OutputAudioFormat.PCM16,
-                    "input_audio_echo_cancellation": {"type": "server_echo_cancellation"},
-                    "input_audio_noise_reduction": {"type": "azure_deep_noise_suppression"},
+                    "input_audio_echo_cancellation": self._input_audio_echo_cancellation(),
+                    "input_audio_noise_reduction": self._input_audio_noise_reduction(),
                     "turn_detection": AzureSemanticVad(
                         threshold=0.8,
                         prefix_padding_ms=300,
@@ -229,9 +258,9 @@ class VoiceLiveServerBackend(ServerMediatedBackend):
                         incoming = await websocket.receive_text()
                         event = json_loads_safe(incoming)
                         event_type = str(event.get("type", ""))
-                        turn = get_turn(event.get("turn_id"))
 
                         if event_type == "control.start_turn":
+                            turn = get_turn(event.get("turn_id"))
                             turn.mark("turn_started")
                             await websocket.send_json({"type": "turn", "mode": self.mode_name, "turn_id": turn.turn_id})
                             await cancel_active_response(conn)
@@ -240,6 +269,8 @@ class VoiceLiveServerBackend(ServerMediatedBackend):
                         if event_type == "control.stop_output":
                             await cancel_active_response(conn)
                             continue
+
+                        turn = get_turn(event.get("turn_id"))
 
                         if event_type == "input_audio_buffer.append":
                             await conn.input_audio_buffer.append(audio=event.get("audio", ""))
@@ -365,7 +396,7 @@ class VoiceLiveServerBackend(ServerMediatedBackend):
                                 user_transcript=turn.user_transcript[:100],
                                 assistant_transcript=turn.assistant_transcript[:100],
                             )
-                            asyncio.create_task(append_turn(record))
+                            await append_turn(record)
                     elif event_type == "response.function_call_arguments.done":
                         pending_tool_turn_id = turn.turn_id
                         await self._handle_tool_call(conn, event, turn, send_telemetry, voice_response)

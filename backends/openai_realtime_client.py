@@ -1,4 +1,4 @@
-"""Mode 2: client-direct Azure OpenAI Realtime bootstrap and tool endpoint logic."""
+"""Mode 4: client-direct Azure OpenAI Realtime bootstrap and tool endpoint logic."""
 
 from __future__ import annotations
 

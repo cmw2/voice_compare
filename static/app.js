@@ -35,9 +35,9 @@ const MIC_CONSTRAINTS = {
 
 const MODE_LABELS = {
   "voice-live-server": "Mode 1",
-  "openai-realtime-client": "Mode 2",
+  "voice-live-agent": "Mode 2",
   "openai-realtime-server": "Mode 3",
-  "voice-live-agent": "Mode 4",
+  "openai-realtime-client": "Mode 4",
 };
 
 const COMPARISON_METRICS = [
@@ -1252,7 +1252,7 @@ async function connectVoiceLiveAgent() {
 
   const { sdp_answer: sdpAnswer, call_id: callId } = await sdpRes.json();
   if (!sdpAnswer || !callId) {
-    throw new Error("Mode 4 SDP exchange did not return call details");
+    throw new Error("Mode 2 SDP exchange did not return call details");
   }
   state.voiceLiveCallId = callId;
 
@@ -1275,8 +1275,8 @@ async function connectVoiceLiveAgent() {
 
   await new Promise((resolve, reject) => {
     telemetryWs.onopen = () => resolve();
-    telemetryWs.onerror = () => reject(new Error("Mode 4 telemetry WebSocket connection failed"));
-    setTimeout(() => reject(new Error("Mode 4 telemetry WebSocket timeout")), 10000);
+    telemetryWs.onerror = () => reject(new Error("Mode 2 telemetry WebSocket connection failed"));
+    setTimeout(() => reject(new Error("Mode 2 telemetry WebSocket timeout")), 10000);
   });
 
   telemetryWs.onclose = (event) => {
@@ -1285,7 +1285,7 @@ async function connectVoiceLiveAgent() {
     }
     const wasActive = state.connected || (state.mode !== "voice-live-server" && state.recording) || Boolean(state.currentTurnId);
     if (!state.expectingDisconnect && wasActive && event.code !== 1000) {
-      handleUnexpectedDisconnect(event, "Session disconnected unexpectedly (Mode 4 telemetry WebSocket closed)");
+      handleUnexpectedDisconnect(event, "Session disconnected unexpectedly (Mode 2 telemetry WebSocket closed)");
     }
     setConnected(false);
   };
@@ -1376,7 +1376,7 @@ async function disconnectCurrentMode() {
     try {
       await fetch(`/api/voice-live-agent/disconnect/${encodeURIComponent(voiceLiveCallId)}`, { method: "POST" });
     } catch (err) {
-      console.warn("Mode 4 disconnect cleanup failed", err);
+      console.warn("Mode 2 disconnect cleanup failed", err);
     }
   }
 }
@@ -1453,7 +1453,7 @@ async function ensureAudioCapture() {
 
 async function beginTurn() {
   if (state.mode === "voice-live-agent") {
-    dbg('TURN', 'beginTurn (Mode 4 — PTT only)');
+    dbg('TURN', 'beginTurn (Mode 2 — PTT only)');
     stopAssistantAudio();
     setPttState(true);
     return;
@@ -1510,7 +1510,7 @@ async function toggleTurn() {
 
 function sendBenchmarkPrompt(prompt) {
   if (state.mode === "voice-live-agent") {
-    console.warn("Mode 4 benchmark prompts are server-owned in split-channel mode.");
+    console.warn("Mode 2 benchmark prompts are server-owned in split-channel mode.");
     return;
   }
 
